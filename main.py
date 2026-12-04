@@ -121,6 +121,7 @@ def place_menu(customer_user, place):
         print("4. Checkout / Book pickup")
         print("0. Back")
         choose=input("Choose: ")
+
         if choose=="1":
             name=input("Product name: ")
             product=place.find_product(name)
@@ -133,18 +134,23 @@ def place_menu(customer_user, place):
                 print("Added!")
             else:
                 print("Enter a positive quantity")
+
         elif choose=="2":
             customer_user.cart.show()
+
         elif choose=="3":
             name=input("Remove product:")
             if customer_user.cart.remove(name):
                 print("Removed!")
             else:
                 print("Not in cart")
+
         elif choose=="4":
             checkout(customer_user, place)
+
         elif choose=="0":
             return
+        
         else:
             print("Invalid choice")
 
@@ -168,19 +174,28 @@ def checkout(customer_user, place):
     choose=input("Choose: ")
     scheduled_time = None
     if choose=="2":
-        time_text=input("Pickup time (example 04:30 PM): ")
-        try:
-            pickup_time=datetime.strptime(time_text, "%I:%M %p").time()
-            scheduled_time=datetime.combine(datetime.now().date(), pickup_time)
-            if scheduled_time<datetime.now() + timedelta(minutes=minutes):
-                print("Pickup time is too soon")
+        while True:
+            pickup_time=input("Pickup time (04:30 PM or exit): ")
+            if pickup_time.lower() =="exit":
                 return
-        except ValueError:
-            print("Invalid time format")
-            return
+            try:
+                pickup_time=datetime.strptime(pickup_time, "%I:%M %p").time()
+                scheduled_time=datetime.combine(datetime.now().date(), pickup_time)
+
+                if scheduled_time<datetime.now() + timedelta(minutes=minutes):
+                    print("Pickup time is too soon")
+                    continue
+
+                break
+
+            except ValueError:
+                print("Invalid time format")
+                continue
+            
     elif choose!="1":
         print("Cancelled")
         return
+    
     order=order_service.checkout(customer_user, place.name, next_order_id, promo, scheduled_time)
     if order is not None:
         next_order_id += 1
@@ -214,25 +229,33 @@ def customer_menu(customer_user):
         choose=input("Choose: ")
         if choose=="1":
             browse(customer_user, shops)
+
         elif choose=="2":
             browse(customer_user, restaurants)
+
         elif choose=="3":
             customer_orders(customer_user)
+
         elif choose=="4":
             message = input("Your request: ")
+
             if message:
                 customer_user.reports.append(message)
                 print("Request sent")
+
         elif choose=="5":
             for promo in promocodes:
                 print(promo.code, "-", promo.discount, "% off")
+
         elif choose=="6":
             print("Logged out")
             return
+        
         elif choose=="7":
             print("Thank you for using Pick It Up!")
             print("We look forward to seeing you again!")
             raise SystemExit
+        
         else:
             print("Invalid choice")
 
@@ -399,7 +422,7 @@ def admin_menu(admin_user):
         else:
             print("Invalid choice")
 
-def manage_business_products(business_user):
+def manage_products(business_user):
     place=business_user.place
     while True:
         print("=== Manage Products ===")
@@ -408,6 +431,7 @@ def manage_business_products(business_user):
         print("2. Remove product")
         print("0. Back")
         choose=input("Choose: ")
+
         if choose=="1":
             name=input("Product name: ")
             price_text=input("Price in UZS: ")
@@ -429,6 +453,7 @@ def manage_business_products(business_user):
                 product=Product(name, price)
             place.products.append(product)
             print("Product added")
+
         elif choose=="2":
             name=input("Product name to remove: ")
             product=place.find_product(name)
@@ -437,8 +462,10 @@ def manage_business_products(business_user):
             else:
                 place.products.remove(product)
                 print("Product has been removed")
+
         elif choose=="0":
             return
+        
         else:
             print("Invalid choice")
 
@@ -452,22 +479,27 @@ def business_menu(business_user):
         print("5. Exit")
         choose=input("Choose: ")
         if choose=="1":
-            manage_business_products(business_user)
+            manage_products(business_user)
+
         elif choose=="2":
             for order in all_orders():
                 if order.place_name==business_user.place.name:
                     order.show()
+
         elif choose=="3":
             print("Business:", business_user.business_name)
             print("Type:", business_user.business_type)
             print("Owner:", business_user.name)
+
         elif choose=="4":
             print("Logged out")
             return
+        
         elif choose=="5":
             print("\nYour success is our success!")
             print("See you soon, friend!")
             raise SystemExit
+        
         else:
             print("Invalid choice")
 
@@ -478,25 +510,19 @@ def main():
         print("2. Register")
         print("3. Exit")
         choose=input("Choose: ")
+
         if choose=="1":
             login()
+
         elif choose=="2":
             registration()
+
         elif choose=="3":
             print("See you soon!")
             break
+
         else:
             print("Invalid choice")
 
 if __name__ == "__main__":main()
-
-
-
-
-
-
-
-
-
-
 

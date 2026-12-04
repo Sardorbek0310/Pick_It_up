@@ -29,7 +29,7 @@ class Cart:
         if self.is_empty():
             print("Your cart is empty.")
             return
-        print("\\nYOUR CART:")
+        print("\nYOUR CART:")
         for item in self.items.values():
             product = item["product"]
             quantity = item["quantity"]

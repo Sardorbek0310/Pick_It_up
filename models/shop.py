@@ -4,7 +4,7 @@ class Shop:
         self.products=products if products is not None else []
 
     def show_products(self):
-        print("========== Products ==========:")
+        print("======== Products ========:")
         if not self.products:
             print("No products available.")
         for product in self.products:
