@@ -8,6 +8,7 @@ from models.product import Product
 from models.meal import Meal
 from models.promo_code import PromoCode
 from services.order_service import OrderService
+from models.colors import red, green, yellow, cyan, bold, reset
 
 admins=[Admin("Administrator", "admin", "admin123")]
 business=[]
@@ -46,7 +47,7 @@ def login():
         password=input("Enter password: ")
         for user in users:
             if user.username==username and user.password==password:
-                print("Successful login!")
+                print(f"{green}Successful login!{reset}")
                 if isinstance(user, Admin):
                     admin_menu(user)
                 elif isinstance(user, Business):
@@ -54,28 +55,28 @@ def login():
                 elif isinstance(user, Customer):
                     customer_menu(user)
                 return
-        print("Incorrect username or password")
+        print(f"{red}Incorrect username or password{reset}")
 
 def registration():
     users=admins+business+customer
-    print("=== Registration ===")
+    print(f"{bold}{cyan}=== Registration ==={reset}")
     name=input("Enter your name: ")
     username=input("Enter your username: ")
     if not name or not username:
-        print("Name and username are required!")
+        print(f"{red}Name and username are required!{reset}")
         return
     for user in users:
         if user.username.lower()==username.lower():
-            print("Username already exists")
+            print(f"{red}Username already exists{reset}")
             return
     while True:
         password=input("Enter password: ")
         if not strong_password(password):
-            print("Password needs 8 characters and at least 1 digit.")
+            print(f"{yellow}Password needs 8 characters and at least 1 digit.{reset}")
             continue
         confirmation=input("Confirm password: ")
         if confirmation!=password:
-            print("Passwords do not match")
+            print(f"{red}Passwords do not match{reset}")
             continue
         break
     while True:
@@ -85,12 +86,12 @@ def registration():
         if choose=="1":
             new_customer=Customer(name, username, password)
             customer.append(new_customer)
-            print("Registration successful! Please log in.")
+            print(f"{green}Registration successful! Please log in.{reset}")
             return
         elif choose=="2":
             return
         else:
-            print("Invalid option!")
+            print(f"{red}Invalid option!{reset}")
 
 def show_places(places):
     for number, place in enumerate(places, 1):
@@ -106,14 +107,14 @@ def browse(customer_user, places):
         if choose=="0":
             return
         if not choose.isdigit() or int(choose)<1 or int(choose)>len(places):
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
             continue
         place=places[int(choose)-1]
         place_menu(customer_user, place)
 
 def place_menu(customer_user, place):
     while True:
-        print("\n==========", place.name.upper(), "==========")
+        print(f"\n{bold}{cyan} ========== {place.name.upper()} =========={reset}")
         place.show_products()
         print("1. Add product to cart")
         print("2. View cart")
@@ -126,24 +127,24 @@ def place_menu(customer_user, place):
             name=input("Product name: ")
             product=place.find_product(name)
             if product is None:
-                print("Product not found")
+                print(f"{red}Product not found{reset}")
                 continue
             amount=input("Quantity: ")
             if amount.isdigit() and int(amount)>0:
                 customer_user.cart.add(product, int(amount))
-                print("Added!")
+                print(f"{green}Added!{reset}")
             else:
-                print("Enter a positive quantity")
+                print(f"{yellow}Enter a positive quantity{reset}")
 
         elif choose=="2":
             customer_user.cart.show()
 
         elif choose=="3":
-            name=input("Remove product:")
+            name=input("Remove product: ")
             if customer_user.cart.remove(name):
-                print("Removed!")
+                print(f"{green}Removed!{reset}")
             else:
-                print("Not in cart")
+                print(f"{red}Not in cart{reset}")
 
         elif choose=="4":
             checkout(customer_user, place)
@@ -152,12 +153,12 @@ def place_menu(customer_user, place):
             return
         
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def checkout(customer_user, place):
     global next_order_id
     if customer_user.cart.is_empty():
-        print("Cart is empty.")
+        print(f"{yellow}Cart is empty.{reset}")
         return
     customer_user.cart.show()
     code=input("Promo code (Enter to skip): ").upper()
@@ -166,7 +167,7 @@ def checkout(customer_user, place):
         if item.code==code:
             promo=item
     if code and promo is None:
-        print("Promocode not found")
+        print(f"{yellow}Promocode not found{reset}")
     minutes=order_service.estimate_preparation(customer_user.cart)
     print("Preparation time:", minutes, "minutes")
     print("1. Order now")
@@ -183,41 +184,41 @@ def checkout(customer_user, place):
                 scheduled_time=datetime.combine(datetime.now().date(), pickup_time)
 
                 if scheduled_time<datetime.now() + timedelta(minutes=minutes):
-                    print("Pickup time is too soon")
+                    print(f"{yellow}Pickup time is too soon{reset}")
                     continue
 
                 break
 
             except ValueError:
-                print("Invalid time format")
+                print(f"{red}Invalid time format{reset}")
                 continue
             
     elif choose!="1":
-        print("Cancelled")
+        print(f"{yellow}Cancelled{reset}")
         return
     
     order=order_service.checkout(customer_user, place.name, next_order_id, promo, scheduled_time)
     if order is not None:
         next_order_id += 1
-        print("Order placed successfully!")
+        print(f"{bold}{green}Order placed successfully!{reset}")
         order.show()
 
 def customer_orders(customer_user):
     if not customer_user.orders:
-        print("No orders yet")
+        print(f"{yellow}No orders yet{reset}")
         return
     for order in customer_user.orders:
         order.show()
     choose=input("Order ID to cancel (Enter to go back): ")
     if choose.isdigit():
         if order_service.cancel(customer_user, int(choose)):
-            print("Order cancelled")
+            print(f"{yellow}Order cancelled{reset}")
         else:
-            print("Active order not found")
+            print(f"{red}Active order not found{reset}")
 
 def customer_menu(customer_user):
     while True:
-        print("=== CUSTOMER MENU ===")
+        print(f"{bold}{cyan}=== CUSTOMER MENU ==={reset}")
         print("1. Shops")
         print("2. Restaurants")
         print("3. My orders")
@@ -252,15 +253,15 @@ def customer_menu(customer_user):
             return
         
         elif choose=="7":
-            print("Thank you for using Pick It Up!")
-            print("We look forward to seeing you again!")
+            print(f"{bold}{green}\nThank you for using Pick It Up!{reset}")
+            print(f"{bold}{green}We look forward to seeing you again!{reset}")
             raise SystemExit
         
         else:
             print("Invalid choice")
 
 def create_business():
-    print("=== Create Business User ===")
+    print(f"{bold}{cyan}=== Create Business User ==={reset}")
     name=input("Owner name: ")
     username=input("Username: ")
     business_name=input("Business name: ")
@@ -272,7 +273,7 @@ def create_business():
     print("2. Restaurant")
     kind=input("Choose: ")
     if kind!="1" and kind!="2":
-        print("Invalid choice")
+        print(f"{red}Invalid choice{reset}")
         return
     places=shops if kind=="1" else restaurants
     for place in places:
@@ -297,7 +298,7 @@ def create_business():
 
 def manage_business_users():
     while True:
-        print("=== Business Users ===")
+        print(f"{bold}{cyan}=== Business Users ==={reset}")
         for user in business:
             print(user.username, "-", user.business_name)
         print("1. Create business user")
@@ -324,10 +325,10 @@ def manage_business_users():
         elif choose=="0":
             return
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def manage_customers():
-    print("=== Customer Users ===")
+    print(f"{bold}{cyan}=== Customer Users ==={reset}")
     for user in customer:
         print(user.username, "-", user.name)
     username=input("Username to remove: ")
@@ -351,7 +352,7 @@ def manage_promocodes():
             code=input("New promocode: ").upper()
             percent=input("Discount (1-100): ")
             if not code or not percent.isdigit() or not 1<=int(percent)<= 100:
-                print("Invalid code or discount")
+                print(f"{red}Invalid code or discount{reset}")
                 continue
             found=False
             for promocode in promocodes:
@@ -361,18 +362,18 @@ def manage_promocodes():
                 print("This promocode already exists")
             else:
                 promocodes.append(PromoCode(code, int(percent), "Discount"))
-                print("Added")
+                print(f"{green}Added{reset}")
         elif choose=="2":
             code=input("Remove promocode: ").upper()
             for promocode in promocodes:
                 if promocode.code==code:
                     promocodes.remove(promo)
-                    print("Removed")
+                    print(f"{green}Removed{reset}")
                     break
         elif choose=="0":
             return
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def all_orders():
     orders=[]
@@ -383,7 +384,7 @@ def all_orders():
 
 def admin_menu(admin_user):
     while True:
-        print("=== ADMIN MENU ===")
+        print(f"{bold}{cyan}=== ADMIN MENU ==={reset}")
         print("1. Manage business users")
         print("2. Manage customer users")
         print("3. Manage promocodes")
@@ -416,16 +417,16 @@ def admin_menu(admin_user):
             print("Logged out")
             return
         elif choose=="8":
-            print("\nBehind every great project is great leader!")
-            print("See you soon, friend! ")
+            print(f"{bold}{green}\nBehind every great project is great leader!{reset}")
+            print(f"{bold}{green}See you soon, friend!{reset}")
             raise SystemExit
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def manage_products(business_user):
     place=business_user.place
     while True:
-        print("=== Manage Products ===")
+        print(f"{bold}{cyan}=== Manage Products ==={reset}")
         place.show_products()
         print("1. Add product")
         print("2. Remove product")
@@ -436,12 +437,12 @@ def manage_products(business_user):
             name=input("Product name: ")
             price_text=input("Price in UZS: ")
             if not name or place.find_product(name) is not None:
-                print("Same or invalid name")
+                print(f"{red}Same or invalid name{reset}")
                 continue
             try:
                 price = float(price_text)
             except ValueError:
-                print("Invalid price")
+                print(f"{red}Invalid price{reset}")
                 continue
             if price<=0:
                 print("Price must be positive number")
@@ -467,11 +468,11 @@ def manage_products(business_user):
             return
         
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def business_menu(business_user):
     while True:
-        print("=== BUSINESS MENU ===")
+        print(f"{bold}{cyan}=== BUSINESS MENU ==={reset}")
         print("1. Manage products")
         print("2. View my orders")
         print("3. Business information")
@@ -496,16 +497,16 @@ def business_menu(business_user):
             return
         
         elif choose=="5":
-            print("\nYour success is our success!")
-            print("See you soon, friend!")
+            print(f"{bold}{green}\nYour success is our success!{reset}")
+            print(f"{bold}{green}See you soon, friend!{reset}")
             raise SystemExit
         
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def main():
     while True:
-        print("=== PICK IT UP ===")
+        print(f"{bold}{cyan}=== PICK IT UP ==={reset}")
         print("1. Login")
         print("2. Register")
         print("3. Exit")
@@ -522,7 +523,7 @@ def main():
             break
 
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 if __name__ == "__main__":main()
 

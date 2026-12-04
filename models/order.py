@@ -19,8 +19,8 @@ class Order:
 
     def show(self):
 
-        print(f"Order #{self.order_id} | {self.place_name} | "
-            f"{self.total:,.0f} UZS | Status: {self.status}")
+        print(f"Order #{self.order_id}") 
+        print(f"{self.place_name} | {self.total:,.0f} UZS | Status: {self.status}")
         
         for item in self.items:
             print(f"  - {item['name']} x {item['quantity']}")
