@@ -167,7 +167,7 @@ def checkout(customer_user, place):
         if item.code==code:
             promo=item
     if code and promo is None:
-        print(f"{yellow}Promocode not found{reset}")
+        print(f"{red}Promocode not found{reset}")
     minutes=order_service.estimate_preparation(customer_user.cart)
     print("Preparation time:", minutes, "minutes")
     print("1. Order now")
@@ -258,7 +258,7 @@ def customer_menu(customer_user):
             raise SystemExit
         
         else:
-            print("Invalid choice")
+            print(f"{red}Invalid choice{reset}")
 
 def create_business():
     print(f"{bold}{cyan}=== Create Business User ==={reset}")
@@ -266,7 +266,7 @@ def create_business():
     username=input("Username: ")
     business_name=input("Business name: ")
     if not name or not username or not business_name or username_exist(username):
-        print("Missing information or username already exists")
+        print(f"{yellow}Missing information or username already exists{reset}")
         return
     
     print("1. Shop")
@@ -283,7 +283,7 @@ def create_business():
         
     password=input("Password: ")
     if not strong_password(password):
-        print("Weak password")
+        print(f"{red}Weak password{reset}")
         return
     if kind=="1":
         place=Shop(business_name)
@@ -294,7 +294,7 @@ def create_business():
     places.append(place)
     new_business=Business(name, username, password, business_name, business_type, place)
     business.append(new_business)
-    print("Business user created!")
+    print(f"{green}Business user created!{reset}")
 
 def manage_business_users():
     while True:
@@ -318,10 +318,10 @@ def manage_business_users():
                     else:
                         restaurants.remove(user.place)
                     found=True
-                    print("User has been removed")
+                    print(f"{green}User has been removed{reset}")
                     break
             if not found:
-                print("User not found")
+                print(f"{red}User not found{reset}")
         elif choose=="0":
             return
         else:
@@ -336,20 +336,20 @@ def manage_customers():
         for user in customer:
             if user.username==username:
                 customer.remove(user)
-                print("User has been removed")
+                print(f"{green}User has been removed{reset}")
                 return
-        print("User not found")
+        print(f"{red}User not found{reset}")
 
 def manage_promocodes():
     while True:
-        for promo in promocodes:
-            print(promo.code, "-", promo.discount, "%")
+        for promocode in promocodes:
+            print(promocode.code, "-", promocode.discount, "%")
         print("1. Add promo code")
         print("2. Remove promo code")
         print("0. Back")
         choose=input("Choose: ")
         if choose=="1":
-            code=input("New promocode: ").upper()
+            code=input("New promocode: ").strip().upper()
             percent=input("Discount (1-100): ")
             if not code or not percent.isdigit() or not 1<=int(percent)<= 100:
                 print(f"{red}Invalid code or discount{reset}")
@@ -359,15 +359,15 @@ def manage_promocodes():
                 if promocode.code==code:
                     found=True
             if found:
-                print("This promocode already exists")
+                print(f"{red}This promocode already exists{reset}")
             else:
                 promocodes.append(PromoCode(code, int(percent), "Discount"))
                 print(f"{green}Added{reset}")
         elif choose=="2":
-            code=input("Remove promocode: ").upper()
+            code=input("Remove promocode: ").strip().upper()
             for promocode in promocodes:
                 if promocode.code==code:
-                    promocodes.remove(promo)
+                    promocodes.remove(promocode)
                     print(f"{green}Removed{reset}")
                     break
         elif choose=="0":
@@ -445,7 +445,7 @@ def manage_products(business_user):
                 print(f"{red}Invalid price{reset}")
                 continue
             if price<=0:
-                print("Price must be positive number")
+                print(f"{yellow}Price must be positive number{reset}")
                 continue
             if business_user.business_type=="Restaurant":
                 category=input("Meal: ")
@@ -453,16 +453,16 @@ def manage_products(business_user):
             else:
                 product=Product(name, price)
             place.products.append(product)
-            print("Product added")
+            print(f"{green}Product added{reset}")
 
         elif choose=="2":
             name=input("Product name to remove: ")
             product=place.find_product(name)
             if product is None:
-                print("Product is not available")
+                print(f"{red}Product is not available{reset}")
             else:
                 place.products.remove(product)
-                print("Product has been removed")
+                print(f"{green}Product has been removed{reset}")
 
         elif choose=="0":
             return
@@ -508,7 +508,7 @@ def main():
     while True:
         print(f"{bold}{cyan}=== PICK IT UP ==={reset}")
         print("1. Login")
-        print("2. Register")
+        print("2. Create an account")
         print("3. Exit")
         choose=input("Choose: ")
 
