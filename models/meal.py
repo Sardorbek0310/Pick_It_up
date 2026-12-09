@@ -1,10 +1,10 @@
 from models.product import Product
 
-class Meal(Product):
-    def __init__(self, name, price, category, preparation_minutes=15):
+class Meal(Product): 
+    def __init__(self, name, price, category, preparation_minutes=15): #Initialize a Meal object with name, price, category, and preparation time (default is 15 minutes)
         super().__init__(name, price, preparation_minutes)
         self.category = category
-    def show(self):
+    def show(self):#Display the meal's name, category, price, and preparation time in a formatted string
         print(f"{self.name} ({self.category}) - {self.price:,.0f} UZS "
             f"(preparation: {self.preparation_minutes} min)")
 
