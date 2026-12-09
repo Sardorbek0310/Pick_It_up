@@ -1,8 +1,10 @@
+#Initialize an Order object with order details, including order ID, customer username, place name, items, total price, ready time, preparation time, and order type (ASAP or scheduled)
+
 class Order:
     def __init__(
         self, order_id, customer_username, place_name, items, 
         total, ready_at, preparation_minutes, order_type):
-            #Initialize an Order object with order details, including order ID, customer username, place name, items, total price, ready time, preparation time, and order type (ASAP or scheduled)
+
         self.order_id=order_id
         self.customer_username=customer_username
         self.place_name=place_name
@@ -17,8 +19,8 @@ class Order:
         self.preparation_minutes=preparation_minutes
         self.order_type=order_type
 
-    def show(self): #Display the order details, including items, subtotal, service fee, and total price
-
+    #Display the order details, including items, subtotal, service fee, and total price
+    def show(self): 
         print(f"Order #{self.order_id}") 
         print(f"{self.place_name} | {self.total:,.0f} UZS | Status: {self.status}")
         
