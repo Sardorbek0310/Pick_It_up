@@ -6,7 +6,7 @@ Coding language: Python
 # Team Members
  
 B0610004 - Alimkulov Sardorbek 
-B0610001 - Isroilov Muhammad 
+B0610001 - Isroilov Muhammad Amin
 B0610007 - Shamsiyev Azizxon 
 B0610014 - Fayzullayev Oybekjon 
 B0610015 - Shobilolov Abduvorisbek 

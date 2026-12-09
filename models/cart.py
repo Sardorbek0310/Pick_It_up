@@ -1,21 +1,36 @@
 class Cart:
     def __init__(self):
         self.items={}
+        self.place_name=None
 
-    #Increase the quantity of the product if it already exists in the cart, otherwise add it as a new item
-    def add(self, product, quantity): 
+    # Adds products only from the same shop or restaurant
+    def add(self, product, quantity, place_name):
+        if self.is_empty():
+            self.place_name=place_name
+
+        elif self.place_name!=place_name:
+            return False
+
         if product.name in self.items:
             self.items[product.name]["quantity"] += quantity
         else:
             self.items[product.name]={"product": product, "quantity": quantity}
 
+        return True
+
     #Remove the product from the cart if it exists, otherwise return False
-    def remove(self, product_name): 
-        key = product_name.strip().lower()
+    def remove(self, product_name):
+        key=product_name.strip().lower()
+
         for name in list(self.items.keys()):
             if name.lower()==key:
                 del self.items[name]
+
+                if self.is_empty():
+                    self.place_name=None
+
                 return True
+
         return False
 
 
@@ -35,7 +50,7 @@ class Cart:
         if self.is_empty():
             print("Your cart is empty.")
             return
-        print("\nYOUR CART:")
+        print(f"\nYOUR CART - {self.place_name.upper()}:")
         for item in self.items.values():
             product = item["product"]
             quantity = item["quantity"]
