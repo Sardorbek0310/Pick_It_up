@@ -4,11 +4,12 @@ A ordering and pickup reservation system for local shops and restaurants.
 Coding language: Python
 
 # Team Members
-B0610004 - Alimkulov Sardorbek
-B0610001 - Isroilov Muhammad
-B0610007 - Shamsiyev Azizxon
-B0610014 - Fayzullayev Oybekjon
-B0610015 - Shobilolov Abduvorisbek
+ 
+B0610004 - Alimkulov Sardorbek 
+B0610001 - Isroilov Muhammad 
+B0610007 - Shamsiyev Azizxon 
+B0610014 - Fayzullayev Oybekjon 
+B0610015 - Shobilolov Abduvorisbek 
 B0610019 - Alijonov Abdumumin
 
 ## About the Project
