@@ -10,6 +10,7 @@
 
 # Importing datetime, colors and all classes that we stored in other files
 from datetime import datetime, timedelta
+from models import shop
 from users.admin import Admin
 from users.business import Business
 from users.customer import Customer
@@ -23,12 +24,15 @@ from models.colors import red, green, yellow, cyan, bold, reset
 
 # Creating lists to store users, shops, restaurants, and promo codes. And creating default Admin account
 admins=[Admin("Administrator", "admin", "admin123")]
-business=[]
-customer=[]
+
 shops=[Shop("Tech Store", [Product("MacBook M1 PRO", 10000000), Product("iPhone 18 Pro", 15000000), Product("Charger", 80000), Product("Cable", 45000)]),
          Shop("Book Store", [Product("Tushda kechgan umrlar", 90000), Product("Shamollarda qolgan hislarim", 100000), Product("Otamdan qolgan dalalar", 120000), Product("Dafter hoshiyasidagi bitiklar", 35000)])]
+
 restaurants=[Restaurant("Osh Markazi", [Meal("To'y oshi", 55000, "Milliy taom"), Meal("Zig'ir oshi", 60000, "Milliy taom"), Meal("Coca-Cola", 15000, "Ichimlik")]),
                Restaurant("Tarnov", [Meal("Lag'mon", 65000, "Uyg'ur taomi"), Meal("Somsa", 9000, "Milliy taom"), Meal("Bliss", 13000, "Ichimlik")])]
+
+business=[Business("Businessman", "techstore", "tech1234", "Tech Store", "Shop", shops[0])]
+customer=[Customer("Aziz", "aziz", "aziz1234")]
 promocodes=[PromoCode("WELCOME10", 10, "Welcome discount")]
 
 # Create the order service to handle customer orders
@@ -135,6 +139,9 @@ def show_places(places):
 
 # Allows customer to see available shops or restaurants and opens selected place to show its products
 def browse(customer_user, places):
+    if not places:
+        print(f"{yellow}No places available{reset}")
+        return
     while True:
         print("Choose a place:")
         show_places(places)
@@ -272,12 +279,20 @@ def customer_orders(customer_user):
         return
     for order in customer_user.orders:
         order.show()
+
     choose=input("Order ID to cancel (Enter to go back): ").strip()
-    if choose.isdigit():
-        if order_service.cancel_order(customer_user, int(choose)):
-            print(f"{yellow}Order cancelled{reset}")
-        else:
-            print(f"{red}Active order not found{reset}")
+
+    if not choose:
+        return
+
+    if not choose.isdigit():
+        print(f"{red}Invalid order ID{reset}")
+        return
+
+    if order_service.cancel_order(customer_user, int(choose)):
+        print(f"{yellow}Order cancelled{reset}")
+    else:
+        print(f"{red}Active order not found{reset}")
 
 # Shows all available options for customers
 # Customers can see stores, and they can manage orders or available view promocodes
@@ -317,8 +332,11 @@ def customer_menu(customer_user):
                 print(f"{green}Request sent{reset}")
 
         elif choose=="5":
-            for promo in promocodes:
-                print(promo.code, "-", promo.discount, "% off")
+            if not promocodes:
+                print(f"{yellow}No promo codes available{reset}")
+            else:
+                for promo in promocodes:
+                    print(promo.code, "-", promo.discount, "% off")
 
         elif choose=="6":
             print("Logged out")
@@ -632,8 +650,13 @@ def admin_menu(admin_user):
             print("Revenue:", total, "UZS")
 
         elif choose=="6":
-            for order in all_orders():
-                order.show()
+            orders=all_orders()
+
+            if not orders:
+                print(f"{yellow}No orders available{reset}")
+            else:
+                for order in orders:
+                    order.show()
 
         elif choose=="7":
             print("Logged out")
@@ -775,9 +798,15 @@ def business_menu(business_user):
             manage_products(business_user)
 
         elif choose=="2":
+            found=False
+
             for order in all_orders():
                 if order.place_name==business_user.place.name:
-                    order.show()
+                     order.show()
+                     found=True
+
+                if not found:
+                    print(f"{yellow}No orders for your business yet{reset}")
 
         elif choose=="3":
             update_order_status(business_user)
