@@ -6,4 +6,5 @@ class Business(User):
         self.business_name=business_name
         self.business_type=business_type
         self.place=place
+        self.reports=[]
 

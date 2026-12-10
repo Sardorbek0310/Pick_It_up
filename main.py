@@ -63,7 +63,7 @@ def strong_password(password):
 def login():
     users = admins+business+customer
     while True:
-        username=input("Enter username(or exit): ")
+        username=input("Enter username(or exit): ").strip()
         if username.lower()=="exit":
             return
         password=input("Enter password: ")
@@ -116,7 +116,7 @@ def registration():
     while True:
         print("1. Register")
         print("2. Back")
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
         if choose=="1":
             new_customer=Customer(name, username, password)
             customer.append(new_customer)
@@ -139,7 +139,7 @@ def browse(customer_user, places):
         print("Choose a place:")
         show_places(places)
         print("0. Back")
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
         if choose=="0":
             return
         if not choose.isdigit() or int(choose)<1 or int(choose)>len(places):
@@ -159,16 +159,16 @@ def place_menu(customer_user, place):
         print("3. Remove product from cart")
         print("4. Checkout / Book pickup")
         print("0. Back")
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
-            name=input("Product name: ")
+            name=input("Product name: ").strip()
             product=place.find_product(name)
 
             if product is None:
                 print(f"{red}Product not found{reset}")
                 continue
-            amount=input("Quantity: ")
+            amount=input("Quantity: ").strip()
 
             if amount.isdigit() and int(amount)>0:
 
@@ -185,7 +185,7 @@ def place_menu(customer_user, place):
             customer_user.cart.show()
 
         elif choose=="3":
-            name=input("Remove product: ")
+            name=input("Remove product: ").strip()
             if customer_user.cart.remove(name):
                 print(f"{green}Removed!{reset}")
             else:
@@ -214,7 +214,7 @@ def checkout(customer_user, place):
         return
     
     customer_user.cart.show()
-    code=input("Promo code (Enter to skip): ").upper()
+    code=input("Promocode (Enter to skip): ").upper().strip()
     promo=None
 
     for item in promocodes:
@@ -229,13 +229,13 @@ def checkout(customer_user, place):
     print("1. Order now")
     print("2. Schedule pickup today")
 
-    choose=input("Choose: ")
+    choose=input("Choose: ").strip()
     
     scheduled_time = None
 
     if choose=="2":
         while True:
-            pickup_time=input("Pickup time (04:30 PM or exit): ")
+            pickup_time=input("Pickup time (04:30 PM or exit): ").strip()
 
             if pickup_time.lower() =="exit":
                 return
@@ -272,7 +272,7 @@ def customer_orders(customer_user):
         return
     for order in customer_user.orders:
         order.show()
-    choose=input("Order ID to cancel (Enter to go back): ")
+    choose=input("Order ID to cancel (Enter to go back): ").strip()
     if choose.isdigit():
         if order_service.cancel_order(customer_user, int(choose)):
             print(f"{yellow}Order cancelled{reset}")
@@ -293,7 +293,7 @@ def customer_menu(customer_user):
         print("6. Log out")
         print("7. Exit")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
         if choose=="1":
             browse(customer_user, shops)
 
@@ -304,7 +304,13 @@ def customer_menu(customer_user):
             customer_orders(customer_user)
 
         elif choose=="4":
-            message = input("Your request: ")
+            message=input("Your request: ").strip()
+
+            if message:
+                customer_user.reports.append(message)
+                print(f"{green}Request sent{reset}")
+            else:
+                print(f"{yellow}Request cannot be empty{reset}")
 
             if message:
                 customer_user.reports.append(message)
@@ -344,7 +350,7 @@ def create_business():
     
     print("1. Shop")
     print("2. Restaurant")
-    kind=input("Choose: ")
+    kind=input("Choose: ").strip()
     if kind!="1" and kind!="2":
         print(f"{red}Invalid choice{reset}")
         return
@@ -380,7 +386,7 @@ def manage_business_users():
         print("3. Remove business user")
         print("0. Back")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             if not business:
@@ -393,7 +399,7 @@ def manage_business_users():
             create_business()
 
         elif choose=="3":
-            username=input("Username to remove: ")
+            username=input("Username to remove: ").strip()
             found=False
 
             for user in business:
@@ -459,7 +465,7 @@ def manage_customers():
         print("3. Remove customer user")
         print("0. Back")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             if not customer:
@@ -472,7 +478,7 @@ def manage_customers():
             create_customer()
 
         elif choose=="3":
-            username=input("Username to remove: ")
+            username=input("Username to remove: ").strip()
             found=False
             for user in customer:
                 if user.username==username:
@@ -499,7 +505,7 @@ def manage_promocodes():
         print("3. Remove promo code")
         print("0. Back")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             if not promocodes:
@@ -510,7 +516,7 @@ def manage_promocodes():
 
         elif choose=="2":
             code=input("New promocode: ").strip().upper()
-            percent=input("Discount (1-100): ")
+            percent=input("Discount (1-100): ").strip()
             if not code or not percent.isdigit() or not 1<=int(percent)<= 100:
                 print(f"{red}Invalid code or discount{reset}")
                 continue
@@ -552,6 +558,44 @@ def all_orders():
             orders.append(order)
     return orders
 
+# Allows Admin to view customer and business requests separately
+def support_requests():
+    while True:
+        print(f"\n{bold}{cyan}=== SUPPORT REQUESTS ==={reset}")
+        print("1. View customer requests")
+        print("2. View business requests")
+        print("0. Back")
+
+        choose=input("Choose: ").strip()
+
+        if choose=="1":
+            found=False
+
+            for user in customer:
+                for message in user.reports:
+                    print(user.username, ":", message)
+                    found=True
+
+            if not found:
+                print(f"{yellow}No customer requests{reset}")
+
+        elif choose=="2":
+            found=False
+
+            for user in business:
+                for message in user.reports:
+                    print(user.business_name, ":", message)
+                    found=True
+
+            if not found:
+                print(f"{yellow}No business requests{reset}")
+
+        elif choose=="0":
+            return
+
+        else:
+            print(f"{red}Invalid choice{reset}")
+
 # Shows the Admin Menu
 # Admin can manage users, promocodes, customer requests and also monitors Revenue and all orders
 def admin_menu(admin_user):
@@ -560,13 +604,13 @@ def admin_menu(admin_user):
         print("1. Manage business users")
         print("2. Manage customer users")
         print("3. Manage promocodes")
-        print("4. Customer requests")
+        print("4. Support requests")
         print("5. Revenue")
         print("6. All orders")
         print("7. Log out")
         print("8. Exit")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             manage_business_users()
@@ -578,9 +622,7 @@ def admin_menu(admin_user):
             manage_promocodes()
 
         elif choose=="4":
-            for user in customer:
-                for message in user.reports:
-                    print(user.username, ":", message)
+            support_requests()
 
         elif choose=="5":
             total=0
@@ -617,14 +659,14 @@ def manage_products(business_user):
         print("3. Remove product")
         print("0. Back")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             place.show_products()
 
         elif choose=="2":
-            name=input("Product name: ")
-            price_text=input("Price in UZS: ")
+            name=input("Product name: ").strip()
+            price_text=input("Price in UZS: ").strip()
             if not name or place.find_product(name) is not None:
                 print(f"{red}Same or invalid name{reset}")
                 continue
@@ -637,7 +679,7 @@ def manage_products(business_user):
                 print(f"{yellow}Price must be positive number{reset}")
                 continue
             if business_user.business_type=="Restaurant":
-                category=input("Meal: ")
+                category=input("Meal: ").strip()
                 product=Meal(name, price, category)
             else:
                 product=Product(name, price)
@@ -645,7 +687,7 @@ def manage_products(business_user):
             print(f"{green}Product added{reset}")
 
         elif choose=="3":
-            name=input("Product name to remove: ")
+            name=input("Product name to remove: ").strip()
             product=place.find_product(name)
             if product is None:
                 print(f"{red}Product is not available{reset}")
@@ -675,7 +717,7 @@ def update_order_status(business_user):
     for order in orders:
         order.show()
 
-    choose=input("Enter order ID (or 0): ")
+    choose=input("Enter order ID (or 0): ").strip()
 
     if choose=="0":
         return
@@ -695,7 +737,7 @@ def update_order_status(business_user):
                 print("1. Mark as Completed")
 
             print("0. Back")
-            option=input("Choose: ")
+            option=input("Choose: ").strip()
 
             if option=="1":
                 if order.status=="Active":
@@ -723,10 +765,11 @@ def business_menu(business_user):
         print("2. View orders")
         print("3. Update order status")
         print("4. Business information")
-        print("5. Log out")
-        print("6. Exit")
+        print("5. Support")
+        print("6. Log out")
+        print("7. Exit")
 
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             manage_products(business_user)
@@ -745,10 +788,19 @@ def business_menu(business_user):
             print("Owner:", business_user.name)
 
         elif choose=="5":
+            message=input("Your request: ").strip()
+
+            if message:
+                business_user.reports.append(message)
+                print(f"{green}Request sent{reset}")
+            else:
+                print(f"{yellow}Request cannot be empty{reset}")
+
+        elif choose=="6":
             print("Logged out")
             return
         
-        elif choose=="6":
+        elif choose=="7":
             print(f"{bold}{green}\nYour success is our success!{reset}")
             print(f"{bold}{green}See you soon, friend!{reset}")
             raise SystemExit
@@ -764,7 +816,7 @@ def main():
         print("1. Login")
         print("2. Create an account")
         print("3. Exit")
-        choose=input("Choose: ")
+        choose=input("Choose: ").strip()
 
         if choose=="1":
             login()
