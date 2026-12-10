@@ -3,6 +3,15 @@
 A ordering and pickup reservation system for local shops and restaurants.
 Coding language: Python
 
+# Team Members
+ 
+B0610004 - Alimkulov Sardorbek 
+B0610001 - Isroilov Muhammad 
+B0610007 - Shamsiyev Azizxon 
+B0610014 - Fayzullayev Oybekjon 
+B0610015 - Shobilolov Abduvorisbek 
+B0610019 - Alijonov Abdumumin
+
 ## About the Project
 
 Pick It Up is a application designed to help customers order products and meals in advance, schedule pickup times, and reduce unnecessary waiting in queues. It also provides businesses with tools to manage their products, view orders and control them, while administrators manage the platform.
