@@ -7,7 +7,7 @@ class Shop:
 
 # Print all available products in the shop, or a message if the catalog is empty
     def show_products(self):
-        print("======== Products ========:")
+        print("\n======== Products ========:")
         if not self.products:
             print("No products available.")
         for product in self.products:
