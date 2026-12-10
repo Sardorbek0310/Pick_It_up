@@ -135,6 +135,9 @@ def show_places(places):
 
 # Allows customer to see available shops or restaurants and opens selected place to show its products
 def browse(customer_user, places):
+    if not places:
+        print(f"{yellow}No places available{reset}")
+        return
     while True:
         print("Choose a place:")
         show_places(places)
@@ -267,17 +270,26 @@ def checkout(customer_user, place):
 # Shows users' order history and current order status
 # Allows user to cancel active order with using order ID
 def customer_orders(customer_user):
+
     if not customer_user.orders:
         print(f"{yellow}No orders yet{reset}")
         return
     for order in customer_user.orders:
         order.show()
+
     choose=input("Order ID to cancel (Enter to go back): ").strip()
-    if choose.isdigit():
-        if order_service.cancel_order(customer_user, int(choose)):
-            print(f"{yellow}Order cancelled{reset}")
-        else:
-            print(f"{red}Active order not found{reset}")
+
+    if not choose:
+        return
+
+    if not choose.isdigit():
+        print(f"{red}Invalid order ID{reset}")
+        return
+
+    if order_service.cancel_order(customer_user, int(choose)):
+        print(f"{yellow}Order cancelled{reset}")
+    else:
+        print(f"{red}Active order not found{reset}")
 
 # Shows all available options for customers
 # Customers can see stores, and they can manage orders or available view promocodes
@@ -312,13 +324,12 @@ def customer_menu(customer_user):
             else:
                 print(f"{yellow}Request cannot be empty{reset}")
 
-            if message:
-                customer_user.reports.append(message)
-                print(f"{green}Request sent{reset}")
-
         elif choose=="5":
-            for promo in promocodes:
-                print(promo.code, "-", promo.discount, "% off")
+            if not promocodes:
+                print(f"{yellow}No promo codes available{reset}")
+            else:
+                for promo in promocodes:
+                    print(promo.code, "-", promo.discount, "% off")
 
         elif choose=="6":
             print("Logged out")
@@ -632,8 +643,13 @@ def admin_menu(admin_user):
             print("Revenue:", total, "UZS")
 
         elif choose=="6":
-            for order in all_orders():
-                order.show()
+            orders=all_orders()
+
+            if not orders:
+                print(f"{yellow}No orders available{reset}")
+            else:
+                for order in orders:
+                    order.show()
 
         elif choose=="7":
             print("Logged out")
@@ -775,9 +791,15 @@ def business_menu(business_user):
             manage_products(business_user)
 
         elif choose=="2":
+            found=False
+
             for order in all_orders():
                 if order.place_name==business_user.place.name:
                     order.show()
+                    found=True
+
+            if not found:
+                print(f"{yellow}No orders for your business yet{reset}")
 
         elif choose=="3":
             update_order_status(business_user)
