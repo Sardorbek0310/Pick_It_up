@@ -108,16 +108,6 @@ The built-in administrator account is for local demonstration only:
 - Username: admin
 - Password: admin123
 
-The built-in business account is for local demonstration only:
-
-- Username: techstore
-- Password: tech1234
-
-The built-in customer account is for local demonstration only:
-
-- Username: aziz
-- Password: aziz1234
-
 Demo promo code: WELCOME10 (10% discount).
 
 ## Current Limitations
