@@ -7,7 +7,9 @@ class OrderService:
          # if it is empty there is no need to preperetion time
         if cart.is_empty():
             return 0
+        
         longest_time = 0
+<<<<<<< HEAD
         # loop here to find the longest preperation time
         for item in cart.items.values():
             product = item["product"]
@@ -16,14 +18,32 @@ class OrderService:
         extra_items = max(0, len(cart.items) - 1)
         # returning total estimatrd preperation time
         return longest_time + (extra_items * 2)
+=======
+        total_quantity=0
+        for item in cart.items.values():
+            product=item["product"]
+            longest_time=max(longest_time, product.preparation_minutes)
+            total_quantity+=item["quantity"]
+
+        extra_items=max(0, total_quantity-1)
+        return longest_time+(extra_items*2)
+>>>>>>> 8c9c54c2d6a4efac7ccbcda61dd86dd811e6808d
 
     def checkout(self, customer, place_name, order_id, promo=None, scheduled_time=None):
     #creating a new order for the customer
         # need to check if it is empty
         if customer.cart.is_empty(): 
             return None
+        
+        if customer.cart.place_name!=place_name:
+            return None
+    
         items = []
+<<<<<<< HEAD
         # loop to collect product information from the shopping cart
+=======
+        
+>>>>>>> 8c9c54c2d6a4efac7ccbcda61dd86dd811e6808d
         for item in customer.cart.items.values():
             product = item["product"] 
             # storing here product name, quantity, and price
@@ -62,6 +82,7 @@ class OrderService:
          # clearing shopping cart after successful checkout
         customer.cart = customer.cart.__class__()
         return order
+<<<<<<< HEAD
     # canceletion an active order using its ID
     def cancel(self, customer, order_id):
         # search through all orders belonging to the customer
@@ -71,6 +92,14 @@ class OrderService:
                 # need to chenge it to Canceled status
                 order.status = "Cancelled"
                 return True
+=======
+
+# Find the customer's order and request its cancellation.
+    def cancel_order(self, customer, order_id):
+        for order in customer.orders:
+            if order.order_id==order_id:
+                return order.cancel()
+>>>>>>> 8c9c54c2d6a4efac7ccbcda61dd86dd811e6808d
         return False
     #returning false if there is no active mathcing order was found
     
